@@ -95,6 +95,15 @@ public sealed class BackupService(BackupStore store, BackupDestinations destinat
     /// <summary>A link to one file of a finished backup that's still kept, for the admin asking; refused where the server doesn't allow downloads.</summary>
     public async Task<BackupDownloadDto> CreateDownloadAsync(Guid runId, string? file, Guid by, CancellationToken cancellationToken)
     {
+        // A link is for the admin who asked, so a caller the host doesn't name can't have one: every such caller would be
+        // the same "nobody", and could use each other's links.
+        if (by == Guid.Empty)
+        {
+            throw new UserFriendlyException(
+                "Downloading a backup needs to know who's asking, and this server doesn't name the signed-in person (its current user has no id).",
+                BackupErrorCodes.NoCaller);
+        }
+
         if (!DownloadAllowed)
         {
             throw new UserFriendlyException(
@@ -128,6 +137,11 @@ public sealed class BackupService(BackupStore store, BackupDestinations destinat
     /// </summary>
     public async Task<BackupDownloadOpened?> OpenDownloadAsync(string token, Guid by, CancellationToken cancellationToken)
     {
+        if (by == Guid.Empty)
+        {
+            return null;
+        }
+
         byte[] raw;
         try
         {
@@ -173,6 +187,7 @@ public static class BackupErrorCodes
     public const string KeepDays = "Backups:KeepDays";
     public const string UnknownDestination = "Backups:UnknownDestination";
     public const string DownloadNotAllowed = "Backups:DownloadNotAllowed";
+    public const string NoCaller = "Backups:NoCaller";
     public const string UnknownFile = "Backups:UnknownFile";
     public const string NotDownloadable = "Backups:NotDownloadable";
     public const string LinkGone = "backup_link_gone";

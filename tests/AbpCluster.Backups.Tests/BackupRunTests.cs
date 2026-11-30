@@ -244,6 +244,12 @@ public sealed class BackupRunTests : IAsyncLifetime
         Assert.Null(await backups.OpenDownloadAsync(link.Token, admin, default)); // used
         Assert.Null(await backups.OpenDownloadAsync("not-a-token!", admin, default));
 
+        // A caller the host doesn't name gets no link, and no file through one.
+        Assert.Equal(BackupErrorCodes.NoCaller, (await Assert.ThrowsAsync<UserFriendlyException>(() => backups.CreateDownloadAsync(run.Id, null, Guid.Empty, default))).Code);
+        BackupDownloadDto another = await backups.CreateDownloadAsync(run.Id, null, admin, default);
+        Assert.Null(await backups.OpenDownloadAsync(another.Token, Guid.Empty, default));
+        Assert.NotNull(await backups.OpenDownloadAsync(another.Token, admin, default));
+
         BackupDownloadDto late = await backups.CreateDownloadAsync(run.Id, "README.txt", admin, default);
         await Db.ExecuteAsync($"""UPDATE "{_schema}".backup_downloads SET "ExpiresAt" = now() - interval '1 second' WHERE "File" = 'README.txt'""");
         Assert.Null(await backups.OpenDownloadAsync(late.Token, admin, default));

@@ -16,7 +16,7 @@ doesn't make a backup for a time already past.
 | --- | --- |
 | `Backup:Destinations:{key}` | A place backups may go besides the site's own storage, in the shape of the storage's section (`Provider`, `FileSystem:Path`, `S3:Bucket`, `Azure:Container`...), with a `Label` a site admin reads. A key is letters, digits and dashes, and not `site`. A place on the file system with no path is `{DataRoot}/backups/{key}`. |
 | `Backup:EncryptionKey` | 32 bytes in base64 (`openssl rand -base64 32`). Set, every backup from then on is encrypted (`database.dump.enc`, and the copies of files as `*.enc`). Keep it somewhere other than the backups. |
-| `Backup:AllowDownload` | `true` lets a site admin download a backup's file through a link that works once, for them, within five minutes. Off by default. |
+| `Backup:AllowDownload` | `true` lets a site admin download a backup's file through a link that works once, for them, within five minutes. Off by default. The link is tied to the admin by ABP's `ICurrentUser.Id`, so a host whose sign-in doesn't fill it gets no links (`Backups:NoCaller`). |
 | `Backup:PgDump` | The `pg_dump` to run: `pg_dump` on the path by default. Its major version must be the database's or newer. |
 | `Backup:PgDumpArguments:{n}` | Arguments before pg_dump's own, for a wrapper (one that runs pg_dump in the database's container). |
 | `Backup:TimeZone` | The site's time zone, where the app doesn't give one of its own (`IBackupTimeZone`): an IANA id (`Asia/Riyadh`). UTC by default. |

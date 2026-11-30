@@ -6,6 +6,12 @@ All notable changes to AbpCluster are written here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **AbpCluster.Backups: a download link is refused to a caller the host doesn't name** (`Backups:NoCaller`). A link is
+  for the admin who asked; where the host's `ICurrentUser` has no id, every caller was the same "nobody" and could use
+  another's link. A host whose sign-in puts the account in another claim maps it (`AbpClaimTypes.UserId`).
+
 ## [0.8.0] - 2026-12-01
 
 Three new packages, `AbpCluster.Backups`, `AbpCluster.Backups.HttpApi` and `AbpWebhooks.HttpApi`, and more in
