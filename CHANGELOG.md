@@ -6,6 +6,11 @@ All notable changes to AbpCluster are written here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-01
+
+Three new packages, `AbpCluster.Backups`, `AbpCluster.Backups.HttpApi` and `AbpWebhooks.HttpApi`, and more in
+`AbpWebhooks` and `AbpLanguages`. The other packages are as they were in 0.7.0.
+
 ### Added
 
 - **The webhooks themselves, and their admin API** (AbpWebhooks, the new AbpWebhooks.HttpApi; ADR 0006,

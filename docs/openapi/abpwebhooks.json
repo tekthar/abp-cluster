@@ -3,7 +3,7 @@
   "info": {
     "title": "AbpWebhooks API",
     "description": "AbpWebhooks.HttpApi\u0027s actions: the site\u0027s webhooks under api/webhooks and a scope\u0027s under api/webhooks/scopes/{scope} (a host may serve them under its own prefixes, such as api/projects/{scope}/webhooks). Made, changed and removed, a new secret, deliveries listed and sent again, a ping, and the events and service accounts an editor may choose. Errors are ABP\u0027s: { \u0022error\u0022: { \u0022code\u0022, \u0022message\u0022, \u0022details\u0022, \u0022data\u0022, \u0022validationErrors\u0022 } }; Webhooks:Invalid answers 400 and Webhooks:Forbidden 403.",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "paths": {
     "/api/webhooks": {
