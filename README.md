@@ -306,6 +306,37 @@ await queue.EnqueueAsync([new WebhookDelivery(WebhookIds.Delivery(eventId, hook.
     scopeId: shopId, subjectId: order.Id, subject: order.Number, payload)], ct);
 ```
 
+### The webhooks themselves, and their admin API (0.9.0)
+
+AbpWebhooks can keep the webhooks too, so the application doesn't have to
+([docs/adr/0006-webhook-definitions.md](docs/adr/0006-webhook-definitions.md)).
+
+- **`AddWebhookDefinitions()`** gives the `Webhook` table, mapped in your context with `ConfigureWebhooks` and kept
+  through `IWebhookDefinitionsDbContext`. It holds a name (and renditions by language), the address, the events, the
+  service account payloads are read as, the secret (Data Protection, under `WebhookDefinitionOptions.SecretPurpose`),
+  on or off, and the scope (a project, say; none for the site's). It also gives `WebhookManager`, and the sender reading
+  where to send from that table. A table made before keeps its names (`scopeColumn`), and its secrets open under its
+  own purpose.
+- **Yours to give:** the accounts a webhook may act as (`IWebhookActors`: an active service account, one that may read
+  the scope), the events (`IWebhookEvents`), and the audit (`IWebhookAudit`). By default there are none, so nothing
+  is made until you say whom and what.
+- **AbpWebhooks.HttpApi** serves the site's webhooks under `WebhooksHttpOptions.RoutePrefix` (`api/webhooks`) and a
+  scope's under `ScopeRoutePrefix` (`api/webhooks/scopes/{scope}`, or `api/projects/{scope}/webhooks`):
+  - list, make, change, remove, and a new secret;
+  - deliveries listed, read and sent again, and a ping;
+  - the events and accounts an editor may choose.
+  `IWebhookRights` says who manages the site's and a scope's; `IWebhookStepUp` is asked when a webhook is made, its
+  secret replaced, or its address, events or account changed, since data goes elsewhere from then on. The API document
+  is `docs/openapi/abpwebhooks.json`.
+
+```csharp
+context.Services.AddWebhookDefinitions(o => o.SecretPurpose = "MyApp.Webhooks.v1");
+Configure<WebhooksHttpOptions>(o => { o.Policy = "site-admin"; o.ScopeRoutePrefix = "api/projects/{scope}/webhooks"; });
+
+// In MyDbContext (which implements IWebhooksDbContext and IWebhookDefinitionsDbContext):
+builder.ConfigureWebhooks("webhooks", scopeColumn: "ProjectId");
+```
+
 ## Languages and translations (AbpLanguages)
 
 A site's languages and translations: languages as data, the texts that ship with the code translated or reworded by the

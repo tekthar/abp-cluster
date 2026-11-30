@@ -10,6 +10,7 @@
     <Project Path="src/AbpLanguages/AbpLanguages.csproj" />
     <Project Path="src/AbpLanguages.HttpApi/AbpLanguages.HttpApi.csproj" />
     <Project Path="src/AbpWebhooks/AbpWebhooks.csproj" />
+    <Project Path="src/AbpWebhooks.HttpApi/AbpWebhooks.HttpApi.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AbpCluster.Backups.Tests/AbpCluster.Backups.Tests.csproj" />

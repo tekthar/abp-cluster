@@ -8,6 +8,14 @@ All notable changes to AbpCluster are written here. The format follows
 
 ### Added
 
+- **The webhooks themselves, and their admin API** (AbpWebhooks, the new AbpWebhooks.HttpApi; ADR 0006,
+  README "The webhooks themselves"): `AddWebhookDefinitions()` keeps the webhooks in the application's own context
+  (`ConfigureWebhooks`, `IWebhookDefinitionsDbContext`) with `WebhookManager`, and the sender reads where to send
+  from them. The host gives `IWebhookActors`, `IWebhookEvents` and `IWebhookAudit`. The HTTP API serves the site's
+  webhooks and a scope's under prefixes the host sets, with `IWebhookRights`, and `IWebhookStepUp` for a change of
+  where data goes. API document: `docs/openapi/abpwebhooks.json`. AbpWebhooks now depends on AbpLanguages (names
+  by language) and Data Protection.
+
 - **`AbpCluster.Backups` and `AbpCluster.Backups.HttpApi`**: scheduled backups of the app's PostgreSQL database and its
   stored files, at the times of day a site admin sets in the site's time zone, kept the days they choose, to the site's
   own storage or a place the server's configuration names (`Backup:Destinations`). `pg_dump` in the custom format, one

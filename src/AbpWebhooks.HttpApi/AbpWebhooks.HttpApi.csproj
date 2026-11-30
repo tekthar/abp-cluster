@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>AbpWebhooks.HttpApi: the webhooks' admin API over HTTP, the site's and a scope's (a project's), under route prefixes the host sets. Webhooks made, changed and removed, their secret replaced, their deliveries listed and sent again, a ping, and the events and service accounts an editor may choose. The host says who may manage them and what a change of where data goes needs besides (a step-up).</Description>
+    <PackageTags>abp;webhooks;admin;api;aspnetcore</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\AbpWebhooks\AbpWebhooks.csproj" />
+    <PackageReference Include="Volo.Abp.AspNetCore.Mvc" Version="$(AbpVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AbpWebhooks.Tests" />
+  </ItemGroup>
+
+</Project>
