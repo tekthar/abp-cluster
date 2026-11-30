@@ -173,6 +173,62 @@ public class MyHttpApiModule : AbpModule
 
 The decisions are in `docs/adr/0003-storage.md`.
 
+## Backups (AbpCluster.Backups)
+
+Scheduled backups of the app's PostgreSQL database and the files it keeps, which the site's admins see and set, to places
+only the server's configuration names: a backup holds the database, and with it the app's key ring.
+
+- **At the times of day a site admin sets**, in the site's time zone, kept the days they choose (02:00 and 14:00, kept 7
+  days, to the site's own storage, until they change it). A slot missed while no server ran is made when one starts,
+  within six hours, and never twice: every server runs the schedule, a slot is claimed once in the database, and one
+  server at a time makes backups (a cluster lock). A run whose server stops beating fails after three minutes.
+- **`pg_dump`** in the custom format, with the password in its environment, never its arguments; a wrapper may run it
+  elsewhere (`Backup:PgDump`, `Backup:PgDumpArguments`). With `files.json` (every file your `IStoredFiles` name) and a
+  `README.txt`. To a place other than the site's own storage, the files themselves too, each copied once.
+- **The places**: the site's own storage, and each `Backup:Destinations:{key}` in the storage's shape (file system, S3,
+  Azure). A page chooses among them and never adds one.
+- **Encrypted** with `Backup:EncryptionKey` (AES-256-GCM in authenticated chunks), the dump as `pg_dump` writes it.
+  `BackupCrypto.DecryptAsync` opens a file; `BackupCryptoFormat` names your files' start, and older ones you still read.
+- **Downloads** only where `Backup:AllowDownload` is on: a link that works once, for the admin who asked, within five
+  minutes, streamed from where the backup went.
+- **Its tables** (`backup_settings`, `backup_runs`, `backup_downloads`) are made by SQL in the schema you name; an app
+  whose migrations made them already names its schema and keeps its rows.
+- **Yours to give**: the site's time zone (`IBackupTimeZone`), a place's problem its settings don't show (`IBackupPlaces`),
+  waking your other servers (`IBackupNudge`), your security log (`IBackupEvents`).
+- **`AbpCluster.Backups.HttpApi`**, the admin API, so you write no controller: `GET`/`PUT {prefix}`, `POST {prefix}/runs`,
+  `GET {prefix}/runs/{id}`, `POST {prefix}/runs/{id}/downloads` and `GET {prefix}/downloads/{token}`. You give the route
+  prefix, your site-admin policy (or your own `IBackupRights`; with neither, no one is let in) and what saving the
+  schedule and asking for a link need besides, such as a step-up. Its OpenAPI document is `docs/openapi/abpbackups.json`.
+
+```csharp
+[DependsOn(typeof(AbpClusterBackupsHttpApiModule))]
+public class MyHttpApiModule : AbpModule
+{
+    public override void PreConfigureServices(ServiceConfigurationContext context) =>
+        PreConfigure<BackupsOptions>(o =>
+        {
+            o.FolderPrefix = "myapp-";                        // backups/myapp-20261201T020000Z/
+            o.SettingsPlace = "Administration › Backups";     // where messages send an admin
+        });
+
+    public override void ConfigureServices(ServiceConfigurationContext context) =>
+        Configure<BackupsHttpOptions>(o =>
+        {
+            o.RoutePrefix = "api/admin/backups";
+            o.Policy = "SiteAdmin";
+            o.Sensitive = action => action.Filters.Add(new MyStepUpFilter()); // on PUT and on a download link
+        });
+}
+```
+
+```json
+{ "Backup": { "EncryptionKey": "<openssl rand -base64 32>",
+              "Destinations": { "offsite": { "Label": "Offsite bucket", "Provider": "S3",
+                                             "S3": { "Region": "eu-north-1", "Bucket": "myapp-backups" } } } } }
+```
+
+The settings are in `docs/backups.md`, the decisions in `docs/adr/0005-backups.md`.
+
 ## A gateway in front (AbpGateway)
 
 One origin for a site's servers and its web app, so the browser, cookies and the content security policy see one
@@ -359,7 +415,8 @@ dotnet test AbpCluster.slnx
 ```
 
 The tests need PostgreSQL: `localhost:5432` (postgres/postgres), or the server `ABP_CLUSTER_TEST_POSTGRES` names. Any
-database does; the locks make no tables.
+database does: the locks make no tables, and the tests that make some (storage, backups) drop their own schemas after.
+The backups' tests run a stand-in for pg_dump through the shell (`cmd.exe` on Windows, `/bin/sh` elsewhere).
 
 ## License
 

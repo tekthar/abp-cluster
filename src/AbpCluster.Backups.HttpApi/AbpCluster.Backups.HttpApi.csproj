@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>AbpCluster.Backups.HttpApi: AbpCluster.Backups' admin API over HTTP, under a route prefix the host sets. The schedule (on or off, the times of day, the days kept, the place among those the server names), the latest runs with their logs, one now, and, where the server allows it, a download link that works once for the admin who asked. The host says who may manage backups and what saving them or asking for a link needs besides.</Description>
+    <PackageTags>abp;cluster;backup;admin;api;aspnetcore</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\AbpCluster.Backups\AbpCluster.Backups.csproj" />
+    <PackageReference Include="Volo.Abp.AspNetCore.Mvc" Version="$(AbpVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AbpCluster.Tests" />
+    <InternalsVisibleTo Include="AbpCluster.Backups.Tests" />
+  </ItemGroup>
+
+</Project>

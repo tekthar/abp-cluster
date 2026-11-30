@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AbpCluster/AbpCluster.csproj" />
+    <Project Path="src/AbpCluster.Backups/AbpCluster.Backups.csproj" />
+    <Project Path="src/AbpCluster.Backups.HttpApi/AbpCluster.Backups.HttpApi.csproj" />
     <Project Path="src/AbpCluster.Sites/AbpCluster.Sites.csproj" />
     <Project Path="src/AbpCluster.Storage/AbpCluster.Storage.csproj" />
     <Project Path="src/AbpCluster.Storage.HttpApi/AbpCluster.Storage.HttpApi.csproj" />
@@ -10,6 +12,7 @@
     <Project Path="src/AbpWebhooks/AbpWebhooks.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/AbpCluster.Backups.Tests/AbpCluster.Backups.Tests.csproj" />
     <Project Path="tests/AbpCluster.Tests/AbpCluster.Tests.csproj" />
     <Project Path="tests/AbpGateway.Tests/AbpGateway.Tests.csproj" />
     <Project Path="tests/AbpLanguages.Tests/AbpLanguages.Tests.csproj" />

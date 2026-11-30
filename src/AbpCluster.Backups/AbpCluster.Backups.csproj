@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>AbpCluster.Backups: scheduled backups of an ABP app on .NET 10 and PostgreSQL. pg_dump at the times of day a site admin sets, kept for the days they choose, to the site's own storage or to a place the server's configuration names (the file system, S3, Azure Blob), with the stored files copied there too; encrypted with a key the server holds; one run at a time across the site's servers; a download link that works once, where the server allows it. Places come only from configuration: a backup holds the database's keys.</Description>
+    <PackageTags>abp;cluster;backup;pg_dump;postgresql;schedule;encryption;s3;azure;disaster-recovery</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Npgsql" Version="10.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AbpCluster\AbpCluster.csproj" />
+    <ProjectReference Include="..\AbpCluster.Storage\AbpCluster.Storage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AbpCluster.Tests" />
+  </ItemGroup>
+
+</Project>
