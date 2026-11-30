@@ -54,6 +54,10 @@ public sealed class BackupHost : AbpModule
             o.DecryptHint = "decrypt with the app's own tool";
             o.Encryption = new BackupCryptoFormat("APPENC02", "APPENC01");
             o.RunWorker = false;
+            if (configuration["Test:DumpTimeout"] is { Length: > 0 } timeout)
+            {
+                o.DumpTimeout = TimeSpan.Parse(timeout, System.Globalization.CultureInfo.InvariantCulture);
+            }
         });
     }
 
@@ -98,6 +102,9 @@ internal static class FakeDump
 
     /// <summary>Writes <paramref name="text"/> and succeeds. pg_dump's own arguments come after, and the shell ignores them (cmd echoes them on).</summary>
     public static string Writes(string text) => OperatingSystem.IsWindows() ? $"echo {text}" : $"printf {text}";
+
+    /// <summary>Waits <paramref name="seconds"/> saying nothing, as a pg_dump that can't connect would. (<c>rem</c> takes pg_dump's arguments on Windows.)</summary>
+    public static string Sleeps(int seconds) => OperatingSystem.IsWindows() ? $"ping -n {seconds + 1} 127.0.0.1 >NUL & rem" : $"sleep {seconds}";
 
     /// <summary>Says <paramref name="words"/> on its error output and stops with code 3.</summary>
     public static string Fails(string words) => OperatingSystem.IsWindows() ? $"echo {words} 1>&2 & exit 3" : $"echo {words} >&2; exit 3";

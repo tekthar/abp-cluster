@@ -178,6 +178,12 @@ public sealed class BackupRunTests : IAsyncLifetime
         Assert.StartsWith("pg_dump stopped with exit code 3", failed.Error);
         Assert.Contains("no-such-database", failed.Log);
 
+        // A dump that hangs is stopped after its time, and the run fails in words.
+        IServiceProvider hanging = await StartWithOffsiteAsync(("Backup:PgDumpArguments:1", FakeDump.Sleeps(60)), ("Test:DumpTimeout", "00:00:02"));
+        System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal("pg_dump didn't finish within 2 seconds, so it was stopped.", (await MakeAsync(hanging)).Error);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30), $"stopped after {clock.Elapsed}");
+
         // Not a dump.
         IServiceProvider other = await StartWithOffsiteAsync(("Backup:PgDumpArguments:1", FakeDump.Writes("hello")));
         Assert.Equal("pg_dump's output isn't a dump in the custom format.", (await MakeAsync(other)).Error);

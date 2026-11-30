@@ -11,7 +11,8 @@ All notable changes to AbpCluster are written here. The format follows
 - **`AbpCluster.Backups` and `AbpCluster.Backups.HttpApi`**: scheduled backups of the app's PostgreSQL database and its
   stored files, at the times of day a site admin sets in the site's time zone, kept the days they choose, to the site's
   own storage or a place the server's configuration names (`Backup:Destinations`). `pg_dump` in the custom format, one
-  server at a time (a cluster lock), each slot claimed once; encrypted with `Backup:EncryptionKey` (AES-256-GCM in
+  server at a time (a cluster lock), each slot claimed once, a dump that hangs stopped
+  after `DumpTimeout`; encrypted with `Backup:EncryptionKey` (AES-256-GCM in
   authenticated chunks, `BackupCryptoFormat` for the files' start); a download link that works once where
   `Backup:AllowDownload` is on. Tables made by SQL in the schema the app names. The HTTP API under the host's prefix, its
   OpenAPI document in `docs/openapi/abpbackups.json`. See `docs/backups.md` and `docs/adr/0005-backups.md`.

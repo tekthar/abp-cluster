@@ -41,7 +41,8 @@ The site's own storage holds its files already, so a backup there lists them onl
 Every server runs the schedule. Each minute, a server fails any run whose server stopped beating for three minutes,
 queues a slot that's due (once: a slot is unique), and, if no other server holds the backup lock, makes what's queued,
 one at a time. A run writes its dump under `{DataRoot}/backup-work` first, encrypted as it comes when there's a key, and
-deletes it after. After each run, backups older than the days kept are deleted from wherever they went; their rows stay,
+deletes it after. A `pg_dump` still running after `BackupsOptions.DumpTimeout` (6 hours) is stopped and its run fails,
+so a dump that hangs (a connection that never comes) can't hold up every backup after it. After each run, backups older than the days kept are deleted from wherever they went; their rows stay,
 marked deleted.
 
 A place on the file system must be one folder every server sees. An app that knows its servers' folders says when one

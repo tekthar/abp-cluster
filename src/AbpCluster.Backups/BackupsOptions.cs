@@ -58,6 +58,12 @@ public sealed partial class BackupsOptions
     /// <summary>The encrypted files' format: what they start with, and what older ones may start with.</summary>
     public BackupCryptoFormat Encryption { get; set; } = BackupCryptoFormat.Default;
 
+    /// <summary>
+    /// How long <c>pg_dump</c> may run before the run fails and it's stopped: 6 hours. A dump that hangs (a connection
+    /// that never comes, a lock it waits on) would otherwise hold the backup lock, and every backup after it, for ever.
+    /// </summary>
+    public TimeSpan DumpTimeout { get; set; } = TimeSpan.FromHours(6);
+
     /// <summary>Whether this server runs the schedule and makes backups (<see cref="BackupWorker"/>). On.</summary>
     public bool RunWorker { get; set; } = true;
 

@@ -105,21 +105,44 @@ public sealed class BackupRunner(IRootServiceProvider root, BackupStore store, B
         ProcessStartInfo start = PgDump.StartInfo(configuration, store.ConnectionString, options.Section);
         Say(log, $"Dumping the database with {start.FileName}");
         using Process process = Process.Start(start) ?? throw new BackupFailedException($"{start.FileName} didn't start.");
-        Task<string> errors = process.StandardError.ReadToEndAsync(cancellationToken);
+        // A dump that hangs is stopped after its time (BackupsOptions.DumpTimeout), and with the server.
+        // Stopping it ends its output too, since a read from a pipe may not heed the token by itself.
+        using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        using CancellationTokenRegistration stop = limit.Token.Register(() => Stop(process));
+        limit.CancelAfter(options.DumpTimeout);
+        bool TimedOut() => limit.IsCancellationRequested && !cancellationToken.IsCancellationRequested;
+        Task<string> errors = process.StandardError.ReadToEndAsync(CancellationToken.None);
         Watched dumped = new(process.StandardOutput.BaseStream);
-        await using (FileStream write = File.Create(path))
+        try
         {
-            if (key is null)
+            await using (FileStream write = File.Create(path))
             {
-                await dumped.CopyToAsync(write, cancellationToken);
+                if (key is null)
+                {
+                    await dumped.CopyToAsync(write, limit.Token);
+                }
+                else
+                {
+                    await BackupCrypto.EncryptAsync(dumped, write, key, options.Encryption, limit.Token);
+                }
             }
-            else
-            {
-                await BackupCrypto.EncryptAsync(dumped, write, key, options.Encryption, cancellationToken);
-            }
+
+            await process.WaitForExitAsync(limit.Token);
+        }
+        catch (Exception ex) when (TimedOut() && ex is OperationCanceledException or IOException)
+        {
+            // Its output ended as it was stopped; what was read isn't a dump.
+        }
+        finally
+        {
+            Stop(process);
         }
 
-        await process.WaitForExitAsync(cancellationToken);
+        if (TimedOut())
+        {
+            throw new BackupFailedException($"pg_dump didn't finish within {Duration(options.DumpTimeout)}, so it was stopped.");
+        }
+
         string said = (await errors).Trim();
         if (said.Length > 0)
         {
@@ -323,6 +346,25 @@ public sealed class BackupRunner(IRootServiceProvider root, BackupStore store, B
 
     private static Task SaveTextAsync(IBlobContainer target, string name, string text, CancellationToken cancellationToken) =>
         target.SaveAsync(name, Encoding.UTF8.GetBytes(text), overrideExisting: true, cancellationToken);
+
+    /// <summary>Stops pg_dump (and a wrapper's children) unless it has stopped already.</summary>
+    private static void Stop(Process process)
+    {
+        try
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // it stopped meanwhile
+        }
+    }
+
+    private static string Duration(TimeSpan time) =>
+        time.TotalHours >= 1 ? $"{time.TotalHours:0.#} hours" : time.TotalMinutes >= 1 ? $"{time.TotalMinutes:0.#} minutes" : $"{time.TotalSeconds:0.#} seconds";
 
     private static void Say(StringBuilder log, string line) =>
         log.Append(DateTime.UtcNow.ToString("HH:mm:ss", CultureInfo.InvariantCulture)).Append(' ').AppendLine(line);
