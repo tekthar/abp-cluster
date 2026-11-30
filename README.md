@@ -261,7 +261,10 @@ AbpCluster: it can be used alone.
   off but not removed, since every text is written in it first.
 - **Chains:** a request's language, its fallbacks, the default, then the source. `LanguagesCache.ChainFor(acceptLanguage)`
   picks the first enabled language a header names: exactly, by its base language, or a regional language of that base.
-  `LanguageChain.Pick` chooses a name kept by language (`{ "en": "Open", "ar": "مفتوح" }`).
+  `LanguageChain.Pick` chooses a name kept by language (`{ "en": "Open", "ar": "مفتوح" }`), and `PickWritten` a name
+  written once with renditions (a person's), never another language's rendition in the written name's place.
+  `LanguageChain.Current` is the request's chain: `app.UseLanguageChain("/api")` sets it from `Accept-Language`, with the
+  cookie `LanguagesHttpOptions.PreferenceCookie` names first for a browser's request.
 - **Catalogs:** the app's texts, given as `ITextCatalogSource`s, such as the web's `messages/*.json` embedded in the
   server (`EmbeddedTextCatalogSource`) or a plugin system's. A source whose catalogs change while the site runs gives a
   `Generation` that changes with them.
@@ -336,7 +339,7 @@ another shape. `ILanguagesEvents` tells you of each change once it's committed, 
 
 What stays yours: names stored by language in your own data, and searching them (`LanguagesCache.TranslationsAsync`
 gives every text in every enabled language, for a search of your own); which language a person chose (a cookie, an
-account setting), and setting the request's chain where your code reads it (`ChainFor`). Server messages (exceptions'
+account setting, which `PreferenceCookie` can carry), and anything beyond `UseLanguageChain` for the request's chain. Server messages (exceptions'
 texts) aren't catalogs.
 
 The decisions are in `docs/adr/0004-languages.md`.

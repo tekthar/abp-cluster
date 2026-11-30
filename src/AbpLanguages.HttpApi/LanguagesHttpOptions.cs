@@ -23,6 +23,13 @@ public sealed class LanguagesHttpOptions
 
     /// <summary>The actions' OpenAPI group: null (the default) for the host's own document, a name (<c>languages</c>) for a document of their own.</summary>
     public string? OpenApiGroupName { get; set; }
+
+    /// <summary>
+    /// A cookie naming the language a person chose on the site's web (<c>NEXT_LOCALE</c>, say), put ahead of
+    /// <c>Accept-Language</c> by <c>UseLanguageChain</c> for a browser's request (one without an Authorization header).
+    /// Null by default: the header alone.
+    /// </summary>
+    public string? PreferenceCookie { get; set; }
 }
 
 /// <summary>

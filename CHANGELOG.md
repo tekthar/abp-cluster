@@ -6,6 +6,18 @@ All notable changes to AbpCluster are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **`LanguageChain.PickWritten(written, names)`**: a name written once with renditions in other languages, such as a
+  person's. It gives the chain's first language that has a rendition, with the source language being the written name, and
+  never another language's rendition in its place. Also new: **`LanguageChain.Source`** and `ToString()`
+  (`ar > en`).
+- **`LanguageChain.Current`**: the request's chain, which the host sets for each request (the source language alone outside
+  one), and **`app.UseLanguageChain(pathPrefix?)`** in AbpLanguages.HttpApi, which sets it from `Accept-Language`
+  matched to the site's enabled languages. **`LanguagesHttpOptions.PreferenceCookie`** names a cookie with the language
+  a person chose on the site's web (`NEXT_LOCALE`). It comes before the header for a browser's request, meaning one
+  without an Authorization header.
+
 ## [0.7.0] - 2026-11-21
 
 Two new packages, `AbpLanguages` and `AbpLanguages.HttpApi`: a site's languages and translations. The other packages
