@@ -6,6 +6,10 @@ All notable changes to AbpCluster are written here. The format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-01
+
+A fix in AbpCluster.Backups; the other packages are as they were in 0.8.0.
+
 ### Fixed
 
 - **AbpCluster.Backups: a download link is refused to a caller the host doesn't name** (`Backups:NoCaller`). A link is

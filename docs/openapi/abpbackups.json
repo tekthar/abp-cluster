@@ -3,7 +3,7 @@
   "info": {
     "title": "AbpCluster.Backups API",
     "description": "AbpCluster.Backups.HttpApi\u0027s actions under api/backups (a host may serve them under its own prefix): the schedule and the places the server names, the latest runs, one now, and a download link that works once where the server allows it. Errors are ABP\u0027s: { \u0022error\u0022: { \u0022code\u0022, \u0022message\u0022, \u0022details\u0022, \u0022data\u0022, \u0022validationErrors\u0022 } }; a used or expired link answers 410 with code backup_link_gone.",
-    "version": "0.8.0"
+    "version": "0.8.1"
   },
   "paths": {
     "/api/backups": {
