@@ -39,12 +39,27 @@ None of it names the product. Each answers a question every multi-server ABP app
      folder's name and the connection's name prefix are options too (`.toda-servers`, `toda-server `).
    - With no database (a test host), claims and marks are kept in memory, as today.
 2. **`AbpCluster.Coordination.HttpApi`**, read-only, for a site's admins, under a prefix the host sets (default
-   `api/cluster`), with its OpenAPI document (`docs/openapi/abpcoordination.json`):
-   - `GET servers`: the running servers, their version, start, facts, and the shared folders' state as this server
-     sees it;
-   - `GET work`: marks waiting, by kind, with the oldest one's age;
-   - `GET slots?name=&from=&to=`: recent claims, newest first, paged.
-   These are for `@abpjs/ui/cluster`'s servers and queues screens.
+   `api/cluster`), with its OpenAPI document (`docs/openapi/abpcoordination.json`), for `@abpjs/ui/cluster`'s servers
+   and queues screens. Shapes as the screens' review asked (1 Dec):
+   - **Every answer** carries `now` (the server's UTC, so a screen shows ages without trusting the browser's clock) and
+     `mode`, `database` or `memory` (with no database: one server, nothing shared). Times are sent as timestamps, never
+     as ages.
+   - **`GET servers`**: each running server's `id`, `host`, `version`, `startedAt`, `facts` (raw keys and values; a
+     screen names the ones it knows), `self: true` on the one answering (behind a balancer), and `site`, the site's
+     name where the host has two sites (`IClusterSiteName`, a seam: null by default, the host's site from
+     AbpCluster.Sites when it uses it, so this package doesn't depend on Sites). Then `folders`, as this server sees
+     them: `{ key, label, setting, required, state, problem }`, `state` being `shared`, `not shared` or `not checked` (a
+     place that isn't required), `problem` the start check's sentence. No paths unless the host allows them
+     (`ShowFolderPaths`): the setting is enough to act on. No uptime field (`startedAt` and `now`).
+   - **`GET work`**: per kind, `{ kind, waiting, full, oldestMarkedAt, lastDrainedAt }`; `full` counts the waiting
+     marks that ask for all of it. `lastDrainedAt` tells busy from stuck: a drain that took anything upserts its kind's
+     row in a small table (`work_drained`: kind, at), one write per drain.
+   - **`GET slots?name=&from=&to=&take=&before=`**: claims newest first, `{ name, slot, claimedAt, keepUntil, server }`,
+     `server` being the claiming server's host, a new nullable column (null on rows from before). Paged by key
+     (`take`, 50 by default, and `before`, the last row's claim), never by skip and total, since the table grows.
+     **`GET slots/names`**: the names with their latest slot, for a picker.
+   - **Rights**, as Storage's and Backups': `CoordinationHttpOptions.Policy`, `ICoordinationRights` (refusing everyone
+     when the host gives neither), and `Coordination:Forbidden` (403). The screens' right is `cluster.site.admin`.
 3. **The first product's move**: its `Platform/Coordination` becomes the package plus one adapter
    (`IClusterSharedFolders` over its storage, key and backup settings); its callers (calculations, SLA clocks, ranks,
    AI limit notices, the marketplace updater, plugin jobs, backups) take the package's interfaces; its tables stay.
@@ -63,7 +78,8 @@ None of it names the product. Each answers a question every multi-server ABP app
 1. The package, with tests on PostgreSQL: two servers claim a slot once; two drain disjoint marks; a server's row goes
    when its connection closes; a folder that isn't shared stops the second server; the sweep drops only what's past
    its keeping; the tables under the host's names.
-2. The HTTP API and its OpenAPI document; the screens' owner reviews the shapes.
+2. The HTTP API and its OpenAPI document, on the shapes above (reviewed 1 Dec by the screens' owner); `work_drained`
+   and the claims' `Server` column come with step 1, and a host that has the tables adds them in its own migration.
 3. A release on the repository's next version.
 4. The first product on it, in a scratch copy: unit tests, and the high-availability and two-site suites on a fresh
    database; no table change.
