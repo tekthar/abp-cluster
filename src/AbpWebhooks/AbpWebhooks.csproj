@@ -7,7 +7,7 @@
 
   <ItemGroup>
     <PackageReference Include="Volo.Abp.EntityFrameworkCore" Version="$(AbpVersion)" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15" />
     <!-- 10.0.13, not 10.0.9: the earlier ones pull System.Security.Cryptography.Xml and Pkcs under advisories fixed in 10.0.13. -->
     <PackageReference Include="Microsoft.AspNetCore.DataProtection" Version="10.0.13" />
   </ItemGroup>
